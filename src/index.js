@@ -1,4 +1,4 @@
-import _, { chain, rest } from 'lodash';
+import _, { chain, rest, uniq } from 'lodash';
 // import {ships} from './battleships.js'
 // import { playerBoardAndPosition } from './battleships.js';
 import {playerStatus} from './battleships.js'
@@ -19,6 +19,9 @@ const element = document.createElement("h1");
 element.textContent = "Hello native CSS, webpack";
 element.id = "csspack"
 document.body.appendChild(element);
+
+const ins = document.createTextNode("1 vertical, 2 horizontal");
+document.body.appendChild(ins);
 
 
 let player1 = new playerStatus();
@@ -108,11 +111,12 @@ function fleetRandom(){
 }
 
 function manualBoard(makeRandom){
-  let tempFleet = new Array(5).fill();
+  let tempFleet = new Array(5).fill(null);
   let play1TileSet = makeRandom;
   let tileReverse = Object.keys(play1TileSet).reverse();
   let valReverse = Object.values(play1TileSet).reverse();
   let shipDirection = "Vert";
+  let shipCheckArr = []; //uniqArr
   
   for(let i = 0; i < Object.keys(play1TileSet).length; i++){ 
     const playerTiles = document.createElement("div")
@@ -122,32 +126,20 @@ function manualBoard(makeRandom){
     playerBox.appendChild(playerTiles);
   }
 
-btnToDrag(cVert, 5, 2, shipDirection, 0, tempFleet);
-// btnToDrag(cHorz, 5, 2, "Horz", 0, tempFleet);
-btnToDrag(bVert, 4, 2, shipDirection, 1, tempFleet);
-// btnToDrag(bHorz, 4, 2, "Horz", 1, tempFleet);
-btnToDrag(dVert, 3, 1, shipDirection, 2, tempFleet);
-// btnToDrag(dHorz, 3, 1, "Horz", 2, tempFleet);
-btnToDrag(sVert, 3, 1, shipDirection, 3, tempFleet);
-// btnToDrag(sHorz, 3, 1, "Horz", 3, tempFleet);
-btnToDrag(pVert, 2, 0, shipDirection, 4, tempFleet);
-// btnToDrag(pHorz, 2, 0, "Horz", 4, tempFleet);
+btnToDrag(cVert, 5, 2, shipDirection, 0, tempFleet, shipCheckArr);
+btnToDrag(bVert, 4, 2, shipDirection, 1, tempFleet, shipCheckArr);
+btnToDrag(dVert, 3, 1, shipDirection, 2, tempFleet, shipCheckArr);
+btnToDrag(sVert, 3, 1, shipDirection, 3, tempFleet, shipCheckArr);
+btnToDrag(pVert, 2, 0, shipDirection, 4, tempFleet, shipCheckArr);
 
 }
 
-let shipBtn = document.createElement("div");
-  shipBtn.style.width = "25px";
-  shipBtn.style.height = "25px";
-  shipBtn.style.backgroundColor = "green";
 
-document.body.append(shipBtn);
-
-btnToDrag(shipBtn)
-
-function btnToDrag(elem, shipBody, center, orientation, arrPlace, fleetPlacement){
+function btnToDrag(elem, shipBody, center, orientation, arrPlace, fleetPlacement, uniqArr){
   const tileIds = play1tileArr.reverse();
   let currentDroppable = null;
-  let arrayShip = [];
+  let arrayShip = []; //pushedarr
+ 
 
   document.addEventListener('keydown', (event) => {
     if(event.code === 'Digit1' ){
@@ -168,7 +160,6 @@ function btnToDrag(elem, shipBody, center, orientation, arrPlace, fleetPlacement
     elem.style.zIndex = 1000;
 
     document.body.append(elem);
-
     moveAt(event.pageX, event.pageY);
 
     function moveAt(pageX, pageY) {
@@ -195,7 +186,7 @@ function btnToDrag(elem, shipBody, center, orientation, arrPlace, fleetPlacement
       document.removeEventListener('mousemove', onMouseMove);
       elem.onmouseup = null;
       if(arrayShip.length === 0){
-        console.log(arrayShip);
+        return;
       } else {
           fleetPlacement[arrPlace] = arrayShip;
           for(let i = 0; i < shipBody; i++){
@@ -204,11 +195,14 @@ function btnToDrag(elem, shipBody, center, orientation, arrPlace, fleetPlacement
            let tileForPush = [fleetPush1, fleetPush2];
            let shipTiles = document.getElementById(tileForPush);
           shipTiles.style.backgroundColor = "blue";
-           
+        
         }
-      }   
-       console.log(fleetPlacement);     
+      } 
         // elem.hidden = true;
+        fleetPlacement[arrPlace].forEach((arr) => {
+          uniqArr.push(arr);
+        })
+        console.log(uniqArr);
       };
     };
 
@@ -216,7 +210,7 @@ function btnToDrag(elem, shipBody, center, orientation, arrPlace, fleetPlacement
         let droppableBelow = dropObject.closest('.playerTiles');
         if(currentDroppable != droppableBelow){
           if(currentDroppable){
-            leaveDroppable(arrayShip);
+            leaveDroppable(arrayShip, uniqArr);
             arrayShip = [];
           }
           currentDroppable = droppableBelow;
@@ -226,12 +220,32 @@ function btnToDrag(elem, shipBody, center, orientation, arrPlace, fleetPlacement
         }
     }
 
+    function uniqCheckerManual(pushedArr, tileColor, arrCheck){
+      let uniq = true;
+
+      pushedArr.forEach((x) => {
+        arrCheck.forEach((pair) => {
+          if(x[0] === pair[0] && x[1] === pair[1]){
+            console.log("pair", x, pair)
+            uniq = false;
+          } 
+        })         
+      })
+      console.log("uniq", uniq)
+
+      if(uniq === true){
+        pushedArr.forEach((x) => {
+          document.getElementById([x[0], x[1]]).style.backgroundColor = tileColor
+        })
+      }
+    }
+
     function enterDroppable(tile, tileIds, pushedArr){
 
       const xVal = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
       const yVal = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
    
-      let tileReverse = Object.keys(play1TileSet);
+      let tileReverse = Object.keys(play1TileSet).reverse();
       let idIndex = tileReverse.indexOf(tile.id);
       let tileArr = [];
       let yCatch = [];
@@ -239,7 +253,7 @@ function btnToDrag(elem, shipBody, center, orientation, arrPlace, fleetPlacement
       let adjustedY = [];
       let adjust = center;
 
-      function vertical(){
+      function vertical(){    
       for(let i = 0; i < shipBody;i++){
         let storedY = [tileIds[idIndex][0], (tileIds[idIndex][1]-adjust)+i];
           tileArr.push(storedY);
@@ -264,13 +278,13 @@ function btnToDrag(elem, shipBody, center, orientation, arrPlace, fleetPlacement
             })
           }  
           if(adjustedY.length === shipBody){
-            adjustedY.forEach((L) => {
-              pushedArr.push([tileArr[i][0], L]);
-              document.getElementById([tileArr[i][0], L]).style.backgroundColor = "pink";
-            
+            adjustedY.forEach((L) => { 
+              pushedArr.push([tileArr[i][0], L]);              
             })
           }
         }
+
+        uniqCheckerManual(pushedArr, "pink", uniqArr);
       }
       
       function horizontal(){
@@ -307,29 +321,48 @@ function btnToDrag(elem, shipBody, center, orientation, arrPlace, fleetPlacement
           }
           if(xTemp.length === shipBody){
             xTemp.forEach((m) => {
-              pushedArr.push([xVal[m], storedX[1]]);
-              document.getElementById([xVal[m], storedX[1]]).style.backgroundColor = "yellow";
-            })
+              pushedArr.push([xVal[m], storedX[1]]);   
+          })
+          
+          uniqCheckerManual(pushedArr, "yellow", uniqArr)
+
           }
         }
       }
+
       if(orientation === "Horz"){
         horizontal();
       } else if(orientation === "Vert"){
         vertical()
       }
     }
-    function leaveDroppable(pushedArr){
+
+    function leaveDroppable(pushedArr, arrCheck){
+      let uniq = true;
+
       for(let i = 0; i < shipBody; i++){
         let lveX = pushedArr[i][0];
         let lveY = pushedArr[i][1];
-          document.getElementById([lveX, lveY]).style.backgroundColor = '';
-        
+
+        arrCheck.forEach((p) => {
+          if(lveX === p[0] && lveY === p[1]){
+            console.log("notNot")
+            uniq = false;
+          }
+        })
+      }
+      
+      if(uniq === true){
+        pushedArr.forEach((t) => {
+          document.getElementById([t[0], t[1]]).style.backgroundColor = ''
+        })
       }
     }
     elem.ondragstart = function() {
       return false;
     };
+
+
 }
 
 //add uniqChecker
