@@ -214,49 +214,6 @@ export class ships{
 
 }
 
-class manualShips{
-    constructor(){
-        
-    }
-}
-// function removeBoat(tileHIt){
-//     //choose tile coordinate
-//     //reassign adjList = [];
-//     plPosition.adjList[[tileHIt]].pop();
-// }
-
-// function isUniq(shipArr){
-//     const arr = shipArr
-//     let index = 0;
-
-
-//     for(let i = 0; i < arr.length; i++){
-//         arr.forEach((V) =>{
-//             if(arr[i][0] === V[0] && arr[i][1] === V[1]){
-//                 index++
-//             }
-//         })
-//         if(index > 1){
-//             console.log(arr[i])
-//             break;
-//         }
-//         index = 0;
-//     }
-//     if(index >1){
-//         return false;
-//     } else {
-//         return true;
-//     }
-    
-// }
-
-//player stats place here
-//use JSON localStorage for board and fleet position
-//each player has a board, not unified.
-//opposing player points to opponent board.
-//get fleet arr from JSON?
-
-
 export class playerStatus{
     constructor(){
         this.tileList = {};
@@ -264,7 +221,6 @@ export class playerStatus{
         this.health;
         this.fleet = [];
             //fl[0]= carrier fl[1]= battleship fl[2] = destroyer fl[3] = submarine fl[4] = patrolboat 
-
         this.boardPlacement;
     }
 
@@ -292,41 +248,6 @@ export class playerStatus{
             this.tileList[e].pop();
         }) 
     }
-
-    // randomShip(){
-    //     let randomShips = new ships();
-    //     randomShips.storeShips();
-    //     let storeShips = randomShips.fleetArr;
-    //     this.fleet = storeShips;
-    // }
-
-    // randomShipPlacement(){
-    //     let carrier = this.fleet[0];
-    //     let battleShip = this.fleet[1];
-    //     let destroyer = this.fleet[2];
-    //     let submarine = this.fleet[3];
-    //     let patrolBoat = this.fleet[4];
-
-    //     carrier.forEach((v) =>{
-    //         this.placeShipOnBoard(v, "Crr");
-    //     })
-
-    //     battleShip.forEach((v) =>{
-    //         this.placeShipOnBoard(v, "Btl");
-    //     })
-
-    //     destroyer.forEach((v) =>{
-    //         this.placeShipOnBoard(v, "Dst");
-    //     })
-
-    //     submarine.forEach((v) =>{
-    //         this.placeShipOnBoard(v, "Sbm");
-    //     })
-
-    //     patrolBoat.forEach((v) =>{
-    //         this.placeShipOnBoard(v, "Ptb");
-    //     })
-    // }
 
     placeShipOnBoard(tile, shipType){
         this.tileList[tile].push(shipType);

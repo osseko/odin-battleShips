@@ -28,6 +28,10 @@ let player1 = new playerStatus();
   player1.makeTiles();
 let play1TileSet = player1.tileList;
 let play1tileArr = player1.tileArr;
+let boardTileSet = player1.boardTiles;
+const tileSetReverse = play1tileArr.reverse();
+let tileKeys = Object.keys(play1TileSet);
+let tileKeysReverse = Object.keys(play1TileSet).reverse();
 
 const gameBody = document.createElement("div");
   gameBody.id = "gameBody";
@@ -51,40 +55,30 @@ const playerBox = document.createElement("div");
   playerBox.id = "playerBox";
   playArea.appendChild(playerBox);
 
-
-for(let i = 0; i < Object.keys(play1TileSet).length; i++){
-  const playerTiles = document.createElement("div")
-  playerTiles.classList.add("playerTiles")    
-  playerBox.appendChild(playerTiles);
-
-}
-
-function makePlayerTiles(makeRandom){
-
-  let play1TileSet = makeRandom;
-  let tileReverse = Object.keys(play1TileSet).reverse();
-  let valReverse = Object.values(play1TileSet).reverse();
-  
-  for(let i = 0; i < Object.keys(play1TileSet).length; i++){
-    
+function defaultBoard(){
+  for(let i = 0; i < tileKeysReverse.length; i++){
     const playerTiles = document.createElement("div")
+    playerTiles.id = tileKeysReverse[i];
     playerTiles.classList.add("playerTiles")    
-    playerTiles.innerText = tileReverse[i] + "/" +valReverse[i];
+    playerTiles.innerText = tileKeysReverse[i];
     playerBox.appendChild(playerTiles);
-  }
+  }  
 }
+
+defaultBoard();
 
 function fleetRandom(){
   let randomShips = new ships();
   randomShips.storeShips();
 
   let storeShips = randomShips.fleetArr;
-
   let carrier = storeShips[0];
   let battleShip = storeShips[1];
   let destroyer = storeShips[2];
   let submarine = storeShips[3];
   let patrolBoat = storeShips[4];
+
+  let valReverse = Object.values(play1TileSet).reverse();
 
   player1.fleet = storeShips;
 
@@ -108,34 +102,61 @@ function fleetRandom(){
     player1.placeShipOnBoard(v, "PtB")
   })
 
+  for(let i = 0; i < tileKeysReverse.length; i++){
+    
+    const playerTiles = document.createElement("div")
+    playerTiles.id = tileKeysReverse[i];
+    playerTiles.classList.add("playerTiles")    
+    playerTiles.innerText = valReverse[i];
+    playerBox.appendChild(playerTiles);
+  } 
+  
+  storeShips[0].forEach((x) => {
+    console.log(x);
+    document.getElementById([x[0], x[1]]).style.backgroundColor = "rgb(23, 26, 216)"
+  })
+
+  storeShips[1].forEach((x) => {
+    console.log(x);
+    document.getElementById([x[0], x[1]]).style.backgroundColor = "rgb(240, 114, 11)"
+  })
+
+  storeShips[2].forEach((x) => {
+    console.log(x);
+    document.getElementById([x[0], x[1]]).style.backgroundColor = "rgb(219, 99, 255)"
+  })
+
+  storeShips[3].forEach((x) => {
+    console.log(x);
+    document.getElementById([x[0], x[1]]).style.backgroundColor = "rgb(245, 29, 22)"
+  })
+
+  storeShips[4].forEach((x) => {
+    console.log(x);
+    document.getElementById([x[0], x[1]]).style.backgroundColor = "rgb(132, 204, 252)"
+  })
 }
 
 function manualBoard(makeRandom){
   let tempFleet = new Array(5).fill(null);
   let play1TileSet = makeRandom;
-  let tileReverse = Object.keys(play1TileSet).reverse();
-  let valReverse = Object.values(play1TileSet).reverse();
+  // let tileReverse = Object.keys(play1TileSet);
+  // let valReverse = Object.values(play1TileSet);
   let shipDirection = "Vert";
   let shipCheckArr = []; //uniqArr
   
-  for(let i = 0; i < Object.keys(play1TileSet).length; i++){ 
-    const playerTiles = document.createElement("div")
-    playerTiles.id = tileReverse[i];
-    playerTiles.classList.add("playerTiles")  
-    playerTiles.innerText = tileReverse[i];
-    playerBox.appendChild(playerTiles);
-  }
+  defaultBoard();
 
-btnToDrag(cVert, 5, 2, shipDirection, 0, tempFleet, shipCheckArr);
-btnToDrag(bVert, 4, 2, shipDirection, 1, tempFleet, shipCheckArr);
-btnToDrag(dVert, 3, 1, shipDirection, 2, tempFleet, shipCheckArr);
-btnToDrag(sVert, 3, 1, shipDirection, 3, tempFleet, shipCheckArr);
-btnToDrag(pVert, 2, 0, shipDirection, 4, tempFleet, shipCheckArr);
+btnToDrag(cVert, 5, 2, shipDirection, 0, tempFleet, shipCheckArr, "rgb(23, 26, 216)");
+btnToDrag(bVert, 4, 2, shipDirection, 1, tempFleet, shipCheckArr, "rgb(240, 114, 11)");
+btnToDrag(dVert, 3, 1, shipDirection, 2, tempFleet, shipCheckArr, "rgb(219, 99, 255)");
+btnToDrag(sVert, 3, 1, shipDirection, 3, tempFleet, shipCheckArr, "rgb(245, 29, 22)");
+btnToDrag(pVert, 2, 0, shipDirection, 4, tempFleet, shipCheckArr, "rgb(132, 204, 252)");
 
 }
 
 
-function btnToDrag(elem, shipBody, center, orientation, arrPlace, fleetPlacement, uniqArr){
+function btnToDrag(elem, shipBody, center, orientation, arrPlace, fleetPlacement, uniqArr, fleetColor){
   const tileIds = play1tileArr.reverse();
   let currentDroppable = null;
   let arrayShip = []; //pushedarr
@@ -194,8 +215,8 @@ function btnToDrag(elem, shipBody, center, orientation, arrPlace, fleetPlacement
            let fleetPush2 = fleetPlacement[arrPlace][i][1];
            let tileForPush = [fleetPush1, fleetPush2];
            let shipTiles = document.getElementById(tileForPush);
-          shipTiles.style.backgroundColor = "blue";
-        
+          shipTiles.style.backgroundColor = fleetColor;
+
         }
       } 
         // elem.hidden = true;
@@ -231,8 +252,6 @@ function btnToDrag(elem, shipBody, center, orientation, arrPlace, fleetPlacement
           } 
         })         
       })
-      console.log("uniq", uniq)
-
       if(uniq === true){
         pushedArr.forEach((x) => {
           document.getElementById([x[0], x[1]]).style.backgroundColor = tileColor
@@ -245,8 +264,8 @@ function btnToDrag(elem, shipBody, center, orientation, arrPlace, fleetPlacement
       const xVal = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
       const yVal = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
    
-      let tileReverse = Object.keys(play1TileSet).reverse();
-      let idIndex = tileReverse.indexOf(tile.id);
+      // let tileReverse = Object.keys(play1TileSet).reverse();
+      let idIndex = tileKeys.indexOf(tile.id);
       let tileArr = [];
       let yCatch = [];
       let xCatch = [];
@@ -418,12 +437,7 @@ randPlace.addEventListener("click", () =>{
   }
   player1.emptyBoard();
   fleetRandom();
-  makePlayerTiles(player1.tileList);
-  console.log(player1.tileList);
-
-  console.log(player1.fleet);
 })
-
 
 okPlace.addEventListener("click", () => {
   console.log("ok, fleet to position");
