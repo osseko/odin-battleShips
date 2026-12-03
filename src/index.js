@@ -4,7 +4,7 @@ import _, { chain, rest, uniq } from 'lodash';
 import {playerStatus} from './battleships.js'
 import {ships} from './battleships.js'
 import './main.css';
-
+import { shipMake } from './battleships.js';
 function component() {
   const element = document.createElement("div");
 
@@ -50,12 +50,13 @@ const playArea = document.createElement("div");
 
   gameBody.appendChild(playArea);
 
+
 const playerBox = document.createElement("div");
 
   playerBox.id = "playerBox";
   playArea.appendChild(playerBox);
 
-function defaultBoard(){
+function defaultBoard(){ //transfered
   for(let i = 0; i < tileKeysReverse.length; i++){
     const playerTiles = document.createElement("div")
     playerTiles.id = tileKeysReverse[i];
@@ -65,7 +66,13 @@ function defaultBoard(){
   }  
 }
 
-defaultBoard();
+
+let shipper = new shipMake();
+
+  shipper.makeBoard(playerBox);
+console.log(shipper);
+
+// defaultBoard();
 
 function fleetRandom(){
   let randomShips = new ships();
@@ -153,6 +160,8 @@ btnToDrag(dVert, 3, 1, shipDirection, 2, tempFleet, shipCheckArr, "rgb(219, 99, 
 btnToDrag(sVert, 3, 1, shipDirection, 3, tempFleet, shipCheckArr, "rgb(245, 29, 22)");
 btnToDrag(pVert, 2, 0, shipDirection, 4, tempFleet, shipCheckArr, "rgb(132, 204, 252)");
 
+
+//ok button
 }
 
 
@@ -216,14 +225,13 @@ function btnToDrag(elem, shipBody, center, orientation, arrPlace, fleetPlacement
            let tileForPush = [fleetPush1, fleetPush2];
            let shipTiles = document.getElementById(tileForPush);
           shipTiles.style.backgroundColor = fleetColor;
-
+              console.log("fleet", fleetPlacement);
         }
       } 
         // elem.hidden = true;
         fleetPlacement[arrPlace].forEach((arr) => {
           uniqArr.push(arr);
         })
-        console.log(uniqArr);
       };
     };
 

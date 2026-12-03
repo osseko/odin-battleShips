@@ -58,6 +58,235 @@
 //     }
 // }
 
+const xVal = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+const yVal = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+export class shipMake{
+    constructor(){
+        this.tileList = {};
+        this.tileArr = [];
+        this.reverseTiles = [];
+    }
+
+    makeTiles(){
+        let tilePair = [];
+        let boardTiles = [];
+
+        for(const a of xVal){
+            for(const b of yVal){
+                tilePair = [a, b];
+                boardTiles.push(tilePair);
+            }
+        }
+
+        boardTiles.forEach((pair) => {
+            this.tileArr.push(pair)
+            this.tileList[pair] = [];
+        })
+    }
+
+    makeBoard(boardSpace){
+        
+        this.makeTiles();
+        
+        const rTiles = Object.keys(this.tileList).reverse();
+        this.reverseTiles.push(rTiles);
+        for(let i = 0; i < this.tileArr.length; i++){
+            const playerTiles = document.createElement("div");
+                playerTiles.id = rTiles[i];
+                playerTiles.classList.add("playerTiles")
+                playerTiles.innerText = rTiles[i]
+            boardSpace.appendChild(playerTiles);
+        }
+    }
+
+    fleetMethod(docBody){
+
+        //button for manual / random
+        const startChoice = document.createElement("div");
+            startChoice.id = "startChoice";
+            startChoice.innerText = "manual or random";
+
+        const randomBtn = document.createElement("button");
+            randomBtn.id = "randomBtn";
+            randomBtn.classList.add("startBtn");
+
+        const manualBtn = document.createElement("button");
+            manualBtn.id = "manualBtn"
+            manualBtn.classList.add("startBtn");
+
+            //addeventlistener randomBtn = random();
+            //addeventListener manualBtn = manual();
+
+        
+    }
+    
+}
+
+//random
+
+class randomShips{
+    constructor(){
+        this.fleetArr = [];
+        this.uniqTile = [];  
+    }
+
+    storeShips(){
+        if(this.fleetArr.length === 5){
+            return;
+        } else {
+            this.carrier();
+            this.battleShip();
+            this.destroyer();
+            this.submarines();
+            this.patrolBoat();
+        }
+    }
+
+    findPoint(){
+        function getRandVal(a){
+            let val = Math.floor(Math.random() * a.length)
+            return a[val];
+        }     
+        let xRand = getRandVal(this.xVal);
+        let yRand = getRandVal(this.yVal);
+        return [xRand, yRand]
+    }
+
+    drawDirection(arr, body){
+        let startPoint = arr;
+        let arr0Index = this.xVal.indexOf(startPoint[0]);
+        let arr1Index = startPoint[1];
+        let index = 0;
+        let upDir = [startPoint];
+        let rightDir = [startPoint];
+        let downDir = [startPoint];
+        let leftDir = [startPoint];
+        while(index < body-1){
+            upDir.push([this.xVal[arr0Index], arr1Index-(1 + index)]);
+            rightDir.push([this.xVal[arr0Index+(1+index)], arr1Index]);
+            downDir.push([this.xVal[arr0Index], arr1Index+(1+index)]);
+            leftDir.push([this.xVal[arr0Index-(1+index)], arr1Index]);
+            index++
+        }
+        const stored = [upDir, rightDir, downDir, leftDir]
+        const randFactor = Math.floor(Math.random() * stored.length);
+        return stored[randFactor]
+    }
+
+    drawShipLength(point, body){
+        let boardCheck;
+        let shipBody = [];
+        
+        while(boardCheck !== true){
+            const drawShip = this.drawDirection(point, body)
+            for(const pair of drawShip){
+            if(pair[0] === undefined || pair[1] < 1 || pair[1] > 10){
+                    boardCheck = false;
+                    break;
+                } else {
+                    boardCheck = true;
+                }
+            }
+            if(boardCheck !== false){
+                shipBody = drawShip
+            }
+        }
+        return shipBody;
+    }
+    
+    uniqCheck(arr, tileSet){
+        let result;
+        if(tileSet.length === 0){
+            result = true;
+        }else if(tileSet.length > 1){
+            for(let i = 0; i < tileSet.length; i++){
+                if(arr[0] === tileSet[i][0] && arr[1] === tileSet[i][1]){
+                    result = false;
+                    break;
+                } else {
+                    result = true;
+                }
+            }
+        }
+        return result;
+    }
+
+    drawUniqShipTile(body, bodyTiles){
+        let isUniq;
+        let stored = [];
+
+        while(bodyTiles.length !== body){
+            
+            this.drawShipLength(this.findPoint(), body)
+                .forEach((P) => {
+                    stored.push(P)
+                })
+
+            stored.forEach((V) => {
+                isUniq = this.uniqCheck(V, this.uniqTile);
+                if(isUniq === false){
+                    bodyTiles = [];
+                    stored = [];
+                } else {
+                    bodyTiles.push(V);
+                }
+            })
+           
+            if(bodyTiles.length === body){
+                bodyTiles.forEach((p)=>{
+                    this.uniqTile.push(p);   
+                })
+                this.fleetArr.push(bodyTiles);    
+            }
+        }   
+    }
+
+    carrier(){
+        const body = 5;  
+        let bodyTiles = [];
+        this.drawUniqShipTile(body, bodyTiles)
+    }
+
+    battleShip(){
+        const body = 4;  
+        let bodyTiles = [];
+
+        this.drawUniqShipTile(body, bodyTiles)
+    }
+
+    destroyer(){
+        const body = 3;  
+        let bodyTiles = [];
+
+        this.drawUniqShipTile(body, bodyTiles)
+    }
+
+    submarines(){
+        const body = 3;  
+        let bodyTiles = [];
+  
+        this.drawUniqShipTile(body, bodyTiles)
+    }
+
+    patrolBoat(){
+        const body = 2;  
+        let bodyTiles = [];
+  
+        this.drawUniqShipTile(body, bodyTiles)
+    }
+
+}
+
+class manualShips{
+    constructor(){
+
+    }
+
+    //dragFunction
+    //buttonstodrag
+}
+
 export class ships{
     constructor(){
         this.xVal = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
@@ -253,22 +482,6 @@ export class playerStatus{
         this.tileList[tile].push(shipType);
     }
 
-    healthCompute(){
-
-    }
-
-    getFleetandBoard(){
-
-
-    }
-
-    findHit(){
-
-    }
-
-    pointHit(){
-
-    }
 
     printGraph(){
 
