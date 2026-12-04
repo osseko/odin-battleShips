@@ -3,6 +3,8 @@
 //hit() function
 //isSunk() function
 
+import { random } from "lodash";
+
 //gameBoard class factory
 //do tests to confirm creation of board
 //able to place ships at specific coordinates
@@ -61,11 +63,23 @@
 const xVal = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
 const yVal = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
+let color1 = "rgb(75, 76, 146)";
+let color2 = "rgb(240, 114, 11)";
+let color3 = 'rgb(219, 99, 255)';
+let color4 = 'rgb(245, 29, 22)';
+let color5 = 'rgb(132, 204, 252)';
+
 export class shipMake{
     constructor(){
         this.tileList = {};
         this.tileArr = [];
         this.reverseTiles = [];
+    }
+
+    emptyBoard(){
+        this.tileArr.forEach((e) => {
+            this.tileList[e].pop();
+        }) 
     }
 
     makeTiles(){
@@ -85,23 +99,26 @@ export class shipMake{
         })
     }
 
-    makeBoard(boardSpace){
+    makeBoard(playArea){
         
-        this.makeTiles();
-        
+        const shipVal = Object.values(this.tileList).reverse();
         const rTiles = Object.keys(this.tileList).reverse();
-        this.reverseTiles.push(rTiles);
+        rTiles.forEach((a) => {
+            this.reverseTiles.push(a);
+        })
         for(let i = 0; i < this.tileArr.length; i++){
             const playerTiles = document.createElement("div");
-                playerTiles.id = rTiles[i];
+                playerTiles.id = this.reverseTiles[i];
                 playerTiles.classList.add("playerTiles")
-                playerTiles.innerText = rTiles[i]
-            boardSpace.appendChild(playerTiles);
+                playerTiles.innerText = this.reverseTiles[i] + "|" + shipVal[i]
+            playArea.appendChild(playerTiles);
+            // console.log(document.getElementById(this.reverseTiles[i]), this.reverseTiles[i])
         }
+         
     }
 
-    fleetMethod(docBody){
-
+    fleetMethod(btnPos, playArea){
+        this.makeTiles();
         //button for manual / random
         const startChoice = document.createElement("div");
             startChoice.id = "startChoice";
@@ -110,14 +127,82 @@ export class shipMake{
         const randomBtn = document.createElement("button");
             randomBtn.id = "randomBtn";
             randomBtn.classList.add("startBtn");
+            randomBtn.innerText = "random ships"
 
         const manualBtn = document.createElement("button");
             manualBtn.id = "manualBtn"
             manualBtn.classList.add("startBtn");
-
+            manualBtn.innerText = "manual Placement"
             //addeventlistener randomBtn = random();
-            //addeventListener manualBtn = manual();
+            //addeventListener manualBtn = manual();  
 
+            btnPos.appendChild(manualBtn);
+            btnPos.appendChild(randomBtn);
+
+
+        randomBtn.addEventListener("click", () => {
+
+            while(playArea.hasChildNodes()){
+              playArea.removeChild(playArea.firstChild);
+            }
+        
+            this.emptyBoard();
+
+            let randomPress = new randomShips();
+            randomPress.storeShips();
+
+            let rFleet = randomPress.fleetArr;
+            
+            rFleet[0].forEach((b) => {
+                randomPress.placeShipOnBoard(b, "Crr", this.tileList);
+            })
+
+            rFleet[1].forEach((b) => {
+                randomPress.placeShipOnBoard(b, "Btl", this.tileList)
+            })
+
+            rFleet[2].forEach((b) => {
+                randomPress.placeShipOnBoard(b, "Dst", this.tileList)
+            })
+
+            rFleet[3].forEach((b) => {
+                randomPress.placeShipOnBoard(b, "Sbm", this.tileList)
+            })
+
+            rFleet[4].forEach((b) => {
+                randomPress.placeShipOnBoard(b, "PtB", this.tileList)
+            })
+             
+            this.makeBoard(playArea)
+            
+            rFleet[0].forEach((t) => {
+                console.log("t", t)
+                document.getElementById([t]).style.backgroundColor = color1
+            })
+
+            rFleet[1].forEach((t) => {
+                console.log("t", t)
+                document.getElementById([t]).style.backgroundColor = color2
+            })
+
+            rFleet[2].forEach((t) => {
+                console.log("t", t)
+                document.getElementById([t]).style.backgroundColor = color3
+            })
+
+            rFleet[3].forEach((t) => {
+                console.log("t", t)
+                document.getElementById([t]).style.backgroundColor = color4
+            })
+
+            rFleet[4].forEach((t) => {
+                console.log("t", t)
+                document.getElementById([t]).style.backgroundColor = color5
+            })
+        
+        }) 
+        
+        
         
     }
     
@@ -127,6 +212,7 @@ export class shipMake{
 
 class randomShips{
     constructor(){
+        this.randomFleet = {};
         this.fleetArr = [];
         this.uniqTile = [];  
     }
@@ -148,14 +234,14 @@ class randomShips{
             let val = Math.floor(Math.random() * a.length)
             return a[val];
         }     
-        let xRand = getRandVal(this.xVal);
-        let yRand = getRandVal(this.yVal);
+        let xRand = getRandVal(xVal);
+        let yRand = getRandVal(yVal);
         return [xRand, yRand]
     }
 
     drawDirection(arr, body){
         let startPoint = arr;
-        let arr0Index = this.xVal.indexOf(startPoint[0]);
+        let arr0Index = xVal.indexOf(startPoint[0]);
         let arr1Index = startPoint[1];
         let index = 0;
         let upDir = [startPoint];
@@ -163,10 +249,10 @@ class randomShips{
         let downDir = [startPoint];
         let leftDir = [startPoint];
         while(index < body-1){
-            upDir.push([this.xVal[arr0Index], arr1Index-(1 + index)]);
-            rightDir.push([this.xVal[arr0Index+(1+index)], arr1Index]);
-            downDir.push([this.xVal[arr0Index], arr1Index+(1+index)]);
-            leftDir.push([this.xVal[arr0Index-(1+index)], arr1Index]);
+            upDir.push([xVal[arr0Index], arr1Index-(1 + index)]);
+            rightDir.push([xVal[arr0Index+(1+index)], arr1Index]);
+            downDir.push([xVal[arr0Index], arr1Index+(1+index)]);
+            leftDir.push([xVal[arr0Index-(1+index)], arr1Index]);
             index++
         }
         const stored = [upDir, rightDir, downDir, leftDir]
@@ -274,6 +360,10 @@ class randomShips{
         let bodyTiles = [];
   
         this.drawUniqShipTile(body, bodyTiles)
+    }
+
+    placeShipOnBoard(tile, shipType, boardTileSet){
+        boardTileSet[tile].push(shipType)
     }
 
 }
