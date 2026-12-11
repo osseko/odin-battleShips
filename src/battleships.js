@@ -69,15 +69,32 @@ let color3 = 'rgb(219, 99, 255)';
 let color4 = 'rgb(245, 29, 22)';
 let color5 = 'rgb(132, 204, 252)';
 
+class playerBoard{
+    constructor(){
+        this.tileList = {};
+        this.fleetArr = [];
+        this.fleetLength = "place ship here";
+    }
+
+    displayBoard(){
+        //place board with values here
+    }
+
+    //play functions
+
+}
+
 export class shipMake{
     constructor(){
         this.tileList = {};
-        this.tileArr = [];
+        this.tileArr = []; //tileArrSet
         this.reverseTiles = [];
+        this.fleetToBePushed = [];
+        this.deployFleetArr = [];
     }
 
     okButton(){
-        
+
     }
 
     emptyBoard(){
@@ -86,13 +103,13 @@ export class shipMake{
         }) 
     }
 
-    makeTiles(){
+    makeTiles(idModifier){
         let tilePair = [];
         let boardTiles = [];
 
         for(const a of xVal){
             for(const b of yVal){
-                tilePair = [a, b];
+                tilePair = [a, (b + idModifier)];
                 boardTiles.push(tilePair);
             }
         }
@@ -114,15 +131,14 @@ export class shipMake{
             const playerTiles = document.createElement("div");
                 playerTiles.id = this.reverseTiles[i];
                 playerTiles.classList.add("playerTiles")
-                playerTiles.innerText = this.reverseTiles[i] + "|" + shipVal[i]
+                playerTiles.innerText = this.reverseTiles[i]
             playArea.appendChild(playerTiles);
-
         }
-         
+        
     }
 
-    fleetMethod(btnPos, playArea){
-        this.makeTiles();
+    fleetMethod(btnPos, playArea, idModifier, lowY, upY){
+        this.makeTiles(idModifier);
 
         const startChoice = document.createElement("div");
             startChoice.id = "startChoice";
@@ -138,8 +154,14 @@ export class shipMake{
             manualBtn.classList.add("startBtn");
             manualBtn.innerText = "manual Placement"
 
+        const confirmBtn = document.createElement("button");
+            confirmBtn.id = "confirmBtn";
+            confirmBtn.classList.add("startBtn");
+            confirmBtn.innerText = "confirm"
+
             btnPos.appendChild(manualBtn);
             btnPos.appendChild(randomBtn);
+            btnPos.appendChild(confirmBtn);
 
         randomBtn.addEventListener("click", () => {
 
@@ -149,7 +171,7 @@ export class shipMake{
         
             this.emptyBoard();
 
-            let randomPress = new randomShips();
+            let randomPress = new randomShips(idModifier, lowY, upY);
             randomPress.storeShips();
 
             let rFleet = randomPress.fleetArr;
@@ -177,30 +199,27 @@ export class shipMake{
             this.makeBoard(playArea)
             
             rFleet[0].forEach((t) => {
-                console.log("t", t)
                 document.getElementById([t]).style.backgroundColor = color1
             })
 
             rFleet[1].forEach((t) => {
-                console.log("t", t)
                 document.getElementById([t]).style.backgroundColor = color2
             })
 
             rFleet[2].forEach((t) => {
-                console.log("t", t)
                 document.getElementById([t]).style.backgroundColor = color3
             })
 
             rFleet[3].forEach((t) => {
-                console.log("t", t)
                 document.getElementById([t]).style.backgroundColor = color4
             })
 
             rFleet[4].forEach((t) => {
-                console.log("t", t)
                 document.getElementById([t]).style.backgroundColor = color5
             })
-        
+
+            this.fleetToBePushed = rFleet;
+            console.log(this.tileList);
         }) 
         
         manualBtn.addEventListener("click", () => {
@@ -249,35 +268,96 @@ export class shipMake{
                 ptbBtnPos.appendChild(mnlPatrolBoat);
 
                 manualShips.append(crrBtnPos, btlBtnPos, dstBtnPos, subBtnPos, ptbBtnPos);
-
+            
                 btnPos.appendChild(manualShips);
 
-            let shipDirection = "Vert";
-            let fleetPlacementArr = [];
-            let uniqArrCheck = [];
-            let tileKeys = Object.keys(this.tileList);
+            const manualOk = document.createElement("button");
+                manualOk.classList.add("mnlShipBtn");
+                manualOk.innerText = "send Ships";
 
+            const placeAgain = document.createElement("button");
+                placeAgain.classList.add("mnlShipBtn");
+                placeAgain.innerText = "place again";
+
+                btnPos.appendChild(manualOk);
+                btnPos.appendChild(placeAgain);
+
+            let shipDirection = "Vert";
+            let fleetPlacementArr = []; //fleetplacement
+            let uniqArrCheck = []; //uniqArr
+            let tileKeys = Object.keys(this.tileList); //settilekeys
+            console.log(tileKeys)
             //carrier
-            buttonToDrag(this.tileArr, mnlCarrier, 5, 2, shipDirection, 0, fleetPlacementArr, uniqArrCheck, color1, tileKeys);
+            buttonToDrag(this.tileArr, mnlCarrier, 5, 2, shipDirection, 0, fleetPlacementArr, uniqArrCheck, color1, tileKeys, this.tileList, "Crr", lowY, upY);
             //battleship
-            buttonToDrag(this.tileArr, mnlBattleShip, 4, 2, shipDirection, 1, fleetPlacementArr, uniqArrCheck, color2, tileKeys);
+            buttonToDrag(this.tileArr, mnlBattleShip, 4, 2, shipDirection, 1, fleetPlacementArr, uniqArrCheck, color2, tileKeys, this.tileList, "Btl", lowY, upY);
             //detroyer
-            buttonToDrag(this.tileArr, mnlDestroyer, 3, 1, shipDirection, 2, fleetPlacementArr, uniqArrCheck, color3, tileKeys);
+            buttonToDrag(this.tileArr, mnlDestroyer, 3, 1, shipDirection, 2, fleetPlacementArr, uniqArrCheck, color3, tileKeys, this.tileList, "Dst", lowY, upY);
             //submarine
-            buttonToDrag(this.tileArr, mnlSubmarine, 3, 1, shipDirection, 3, fleetPlacementArr, uniqArrCheck, color4, tileKeys);
+            buttonToDrag(this.tileArr, mnlSubmarine, 3, 1, shipDirection, 3, fleetPlacementArr, uniqArrCheck, color4, tileKeys, this.tileList, "Sbm", lowY, upY);
             //patrolboat
-            buttonToDrag(this.tileArr, mnlPatrolBoat, 2, 0, shipDirection, 4, fleetPlacementArr, uniqArrCheck, color5, tileKeys);
+            buttonToDrag(this.tileArr, mnlPatrolBoat, 2, 0, shipDirection, 4, fleetPlacementArr, uniqArrCheck, color5, tileKeys, this.tileList, "Ptb", lowY, upY);
+
+            manualOk.addEventListener("click", () => {
+                this.fleetToBePushed = fleetPlacementArr; 
+                console.log(this.tileList, this.fleetToBePushed);
+                
+                console.log()
+            })
+            
+            
+        })
+
+        confirmBtn.addEventListener("click", () => {
+            console.log("confirm")            
         })
         
+    }
+
+    getPlayerBoard(playArea){
+        const shipVal = Object.values(this.tileList).reverse();
+        const shipArr = this.fleetToBePushed;
+
+        for(let i = 0; i < this.tileArr.length; i++){
+            const playerTiles = document.createElement("div");
+                playerTiles.id = this.reverseTiles[i];
+                playerTiles.classList.add("playerTiles")
+                playerTiles.innerText = shipVal[i]
+            playArea.appendChild(playerTiles);
+        }
+
+        shipArr[0].forEach((arr) => {
+            let tileColor = document.getElementById([arr]);
+            tileColor.style.backgroundColor = color1;
+        })
+        shipArr[1].forEach((arr) => {
+            let tileColor = document.getElementById([arr]);
+            tileColor.style.backgroundColor = color2;
+        })
+        shipArr[2].forEach((arr) => {
+            let tileColor = document.getElementById([arr]);
+            tileColor.style.backgroundColor = color3;
+        })
+        shipArr[3].forEach((arr) => {
+            let tileColor = document.getElementById([arr]);
+            tileColor.style.backgroundColor = color4;
+        })
+        shipArr[4].forEach((arr) => {
+            let tileColor = document.getElementById([arr]);
+            tileColor.style.backgroundColor = color5;
+        })
     }
     
 }
 
 class randomShips{
-    constructor(){
+    constructor(idModifier, lowY, upY){
         this.randomFleet = {};
         this.fleetArr = [];
         this.uniqTile = [];  
+        this.idModifier = idModifier;
+        this.lowerY = lowY;
+        this.upperY = upY;
     }
 
     storeShips(){
@@ -298,8 +378,10 @@ class randomShips{
             return a[val];
         }     
         let xRand = getRandVal(xVal);
+
         let yRand = getRandVal(yVal);
-        return [xRand, yRand]
+    
+        return [xRand, yRand + this.idModifier]
     }
 
     drawDirection(arr, body){
@@ -330,7 +412,7 @@ class randomShips{
         while(boardCheck !== true){
             const drawShip = this.drawDirection(point, body)
             for(const pair of drawShip){
-            if(pair[0] === undefined || pair[1] < 1 || pair[1] > 10){
+            if(pair[0] === undefined || pair[1] < this.lowerY || pair[1] > this.upperY){
                     boardCheck = false;
                     break;
                 } else {
@@ -361,7 +443,7 @@ class randomShips{
         return result;
     }
 
-    drawUniqShipTile(body, bodyTiles){
+    drawUniqShipTile(body, bodyTiles, idModifier, lowY, upY){
         let isUniq;
         let stored = [];
 
@@ -423,11 +505,11 @@ class randomShips{
     }
 }
 
-function buttonToDrag(tileArrSet, button, shipBody, shipCenter, orientation, arrPlace, fleetPlacement, uniqArr, fleetColor, setTileKeys){
+function buttonToDrag(tileArrSet, button, shipBody, shipCenter, orientation, arrPlace, fleetPlacement, uniqArr, fleetColor, setTileKeys, tileList, shipType, lowY, upY){
 
-    const tileIds = tileArrSet;
+    const tileIds = tileArrSet; //arrids // tileids
     let currentDroppable = null;
-    let arrayShip = [];
+    let arrayShip = []; //pushedarr
 
     document.addEventListener('keydown', (event) => {
         if(event.code === 'Digit1'){
@@ -441,6 +523,7 @@ function buttonToDrag(tileArrSet, button, shipBody, shipCenter, orientation, arr
     })
 
     button.onmousedown = function(event){
+        console.log(tileIds)
         let shiftX = event.clientX - button.getBoundingClientRect().left;
         let shiftY = event.clientY - button.getBoundingClientRect().top;
 
@@ -454,14 +537,13 @@ function buttonToDrag(tileArrSet, button, shipBody, shipCenter, orientation, arr
             button.style.left = pageX - shiftX + 'px';
             button.style.top = pageY - shiftY + 'px';
         }
-
+    
         function onMouseMove(event){
             moveAt(event.pageX, event.pageY);
 
             button.hidden = true;
             let elemBelow = document.elementFromPoint(event.clientX, event.clientY);
             button.hidden = false;
-
             if(!elemBelow) return;
 
             belowId(elemBelow, tileIds);
@@ -484,7 +566,9 @@ function buttonToDrag(tileArrSet, button, shipBody, shipCenter, orientation, arr
             }
             fleetPlacement[arrPlace].forEach((arr) => {
                 uniqArr.push(arr);
+                tileList[arr].push(shipType)
             })
+            button.hidden = true;
         }
 
         function belowId(dropObject, arrIds){
@@ -514,34 +598,41 @@ function buttonToDrag(tileArrSet, button, shipBody, shipCenter, orientation, arr
                 pushedArr.forEach((x) => {
                     document.getElementById([x[0], x[1]]).style.backgroundColor = tileColor;
                 })
+            } else {
+                return;
             }
+            console.log(uniq)
         }
 
         function enterDroppable(tile, tileIds, pushedArr){
-            
+         
+            console.log(pushedArr)
             let idIndex = setTileKeys.indexOf(tile.id);
             let tileArr = [];
             let yCatch = [];
             let xCatch = [];
             let adjustedY = [];
             let adjust = shipCenter;
-   
+              
             function vertical(){
                 for(let i = 0; i < shipBody; i++){
                     let storedY = [tileIds[idIndex][0], (tileIds[idIndex][1]-adjust)+i];
+                    
                     tileArr.push(storedY);
+                    
                     if(tileArr.length === shipBody){
                         tileArr.forEach((x) => {
                             yCatch.push(x[1]);
                         })
                     }
+              
                     if(yCatch.length === shipBody){
                         let adjustY = 0;
-                        if(yCatch[tileArr.length - 1] > 10){
-                            adjustY = 10 - yCatch[tileArr.length-1];
-                        }else if(yCatch[0] === 0){
+                        if(yCatch[tileArr.length - 1] > upY){
+                            adjustY = upY - yCatch[tileArr.length-1];
+                        }else if(yCatch[0] === (lowY - 1)){
                             adjustY = 1;
-                        }else if(yCatch[0] === -1){
+                        }else if(yCatch[0] === (lowY - 2)){
                             adjustY = 2;
                         }else {
                             adjust = 0;
@@ -550,6 +641,7 @@ function buttonToDrag(tileArrSet, button, shipBody, shipCenter, orientation, arr
                             adjustedY.push(p + adjustY);
                         })
                     }
+                          console.log(adjustedY, yCatch[tileArr.length -1])
                     if(adjustedY.length === shipBody){
                         adjustedY.forEach((L) => {
                             pushedArr.push([tileArr[i][0], L]);
@@ -558,7 +650,7 @@ function buttonToDrag(tileArrSet, button, shipBody, shipCenter, orientation, arr
                 }
                 uniqCheckerMnl(pushedArr, "pink", uniqArr);   
             }
-    
+
             function horizontal(){
                 let xIndex = xVal.indexOf(tileIds[idIndex][0]);
                 let xPlace = [];
@@ -627,6 +719,7 @@ function buttonToDrag(tileArrSet, button, shipBody, shipCenter, orientation, arr
                     document.getElementById([t[0], t[1]]).style.backgroundColor = '';
                 })
             }
+
         }
         button.ondragstart = function(){
             return false;

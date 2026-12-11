@@ -52,21 +52,76 @@ const titleCard = document.createElement("div");
 
 gameBody.appendChild(titleCard);
 
-const playArea = document.createElement("div");
-  playArea.id = "playArea"
-  playArea.style.border = "thick solid #0000ff";
+const play1Area = document.createElement("div");
+  play1Area.id = "play1Area"
+  play1Area.classList.add("boardArea");
+  play1Area.style.border = "thick solid #0000ff";
 
-  gameBody.appendChild(playArea);
+  gameBody.appendChild(play1Area);
 
-const playOptions = document.createElement("div");
-  playOptions.id = "playOptions";
+  //player1 id === 0, 1, 10
+  //player2 id === 10, 11, 20
+
+
+const play1Options = document.createElement("div");
+  play1Options.id = "playOptions";
   
-  gameBody.appendChild(playOptions);
+  gameBody.appendChild(play1Options);
 
 vsPlayer.addEventListener("click", () => {
-  let shipper = new shipMake();
-  shipper.fleetMethod(playOptions, playArea);
-  console.log(shipper);
+  let player1 = new shipMake();
+  player1.fleetMethod(play1Options, play1Area, 0, 1, 10);
+
+
+  const boardBtn = document.createElement("button");
+    boardBtn.innerText = "check board";
+
+  play1Options.appendChild(boardBtn);
+
+  boardBtn.addEventListener("click", () => {
+    while(play1Area.hasChildNodes()){ 
+      play1Area.removeChild(play1Area.firstChild);
+    }
+    
+    player1.getPlayerBoard(play1Area);
+  })
+
+  
+})
+
+// different ids for each player tile
+
+const play2Area = document.createElement("div");
+  play2Area.id = "play2Area"
+  play2Area.classList.add("boardArea");
+  play2Area.style.border = "thick solid #0000ff";
+
+  gameBody.appendChild(play2Area);
+
+const play2Options = document.createElement("div");
+  play2Options.id = "playOptions";
+  
+  gameBody.appendChild(play2Options);
+
+vsPlayer.addEventListener("click", () => {
+  let player2 = new shipMake();
+  player2.fleetMethod(play2Options, play2Area, 10, 11, 20);
+
+
+  const boardBtn = document.createElement("button");
+    boardBtn.innerText = "check board";
+
+  play2Options.appendChild(boardBtn);
+
+  boardBtn.addEventListener("click", () => {
+    while(play2Area.hasChildNodes()){ 
+      play2Area.removeChild(play2Area.firstChild);
+    }
+    
+    player2.getPlayerBoard(play2Area);
+  })
+
+  
 })
 
 
