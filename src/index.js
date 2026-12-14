@@ -1,6 +1,7 @@
 import _, { chain, rest, uniq } from 'lodash';
 import './main.css';
 import { shipMake } from './battleships.js';
+import { playerBoard } from './battleships.js';
 function component() {
   const element = document.createElement("div");
 
@@ -83,10 +84,14 @@ vsPlayer.addEventListener("click", () => {
       play1Area.removeChild(play1Area.firstChild);
     }
     
-    player1.getPlayerBoard(play1Area);
-  })
-
-  
+    // player1.getPlayerBoard(play1Area);
+    let bTiles = player1.tileList;
+    let bFleet = player1.fleetToBePushed;
+    let pl1Board = new playerBoard(play1Area);
+    pl1Board.tileList = bTiles;
+    pl1Board.fleetArr = bFleet;
+    pl1Board.displayBoard(); 
+  }) 
 })
 
 // different ids for each player tile
@@ -117,11 +122,14 @@ vsPlayer.addEventListener("click", () => {
     while(play2Area.hasChildNodes()){ 
       play2Area.removeChild(play2Area.firstChild);
     }
-    
-    player2.getPlayerBoard(play2Area);
-  })
-
   
+    let bTiles = player2.tileList;
+    let bFleet = player2.fleetToBePushed;
+    let pl2Board = new playerBoard(play2Area);
+    pl2Board.tileList = bTiles;
+    pl2Board.fleetArr = bFleet;
+    pl2Board.displayBoard();
+  })  
 })
 
 

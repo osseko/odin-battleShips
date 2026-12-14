@@ -69,16 +69,70 @@ let color3 = 'rgb(219, 99, 255)';
 let color4 = 'rgb(245, 29, 22)';
 let color5 = 'rgb(132, 204, 252)';
 
-class playerBoard{
-    constructor(){
+export class playerBoard{
+    constructor(playArea){
         this.tileList = {};
         this.fleetArr = [];
-        this.fleetLength = "place ship here";
+        this.fleetLength = 5;
+        this.battleGround = playArea;
     }
 
     displayBoard(){
         //place board with values here
+        let tileKeys = Object.keys(this.tileList)
+        let tileVal = Object.values(this.tileList);
+        let keysReverse = tileKeys.reverse();
+        let valReverse = tileVal.reverse();
+        
+        let ground = this.battleGround;
+        for(let i = 0; i < tileKeys.length; i++){
+            const displayTiles = document.createElement("div");
+            displayTiles.id = keysReverse[i];
+            displayTiles.classList.add("playerTiles");
+            displayTiles.innerText = valReverse[i]
+            ground.appendChild(displayTiles);
+        }
+        //carrier
+        this.fleetArr[0].forEach((x) => {
+            document.getElementById([x[0], x[1]]).style.backgroundColor = color1;
+        })
+        //battleship
+        this.fleetArr[1].forEach((x) => {
+            document.getElementById([x[0], x[1]]).style.backgroundColor = color2;
+        })
+        //destroyer
+        this.fleetArr[2].forEach((x) => {
+            document.getElementById([x[0], x[1]]).style.backgroundColor = color3;
+        })
+        //submarine
+        this.fleetArr[3].forEach((x) => {
+            document.getElementById([x[0], x[1]]).style.backgroundColor = color4;
+        })
+        //patrolboat
+        this.fleetArr[4].forEach((x) => {
+            document.getElementById([x[0], x[1]]).style.backgroundColor = color5;
+        })
+
+        for(let i = 0; i < tileKeys.length; i++){
+            let getTileId = document.getElementById([keysReverse[i]])
+
+           getTileId.addEventListener("mouseover", () => {
+            console.log(tileVal[i]);
+           
+           })
+            getTileId.addEventListener("click", () => {
+                console.log(this.tileList[tileKeys[i]])
+                let showTileVal = this.tileList[tileKeys[i]];
+                showTileVal.pop();
+                   console.log("remove", this.tileList[tileKeys[i]])
+                document.getElementById(tileKeys[i]).style.backgroundColor = ''
+                document.getElementById(tileKeys[i]).innerText = valReverse[i]
+            })
+
+        }
     }
+
+   
 
     //play functions
 
@@ -91,10 +145,6 @@ export class shipMake{
         this.reverseTiles = [];
         this.fleetToBePushed = [];
         this.deployFleetArr = [];
-    }
-
-    okButton(){
-
     }
 
     emptyBoard(){
@@ -154,14 +204,8 @@ export class shipMake{
             manualBtn.classList.add("startBtn");
             manualBtn.innerText = "manual Placement"
 
-        const confirmBtn = document.createElement("button");
-            confirmBtn.id = "confirmBtn";
-            confirmBtn.classList.add("startBtn");
-            confirmBtn.innerText = "confirm"
-
             btnPos.appendChild(manualBtn);
             btnPos.appendChild(randomBtn);
-            btnPos.appendChild(confirmBtn);
 
         randomBtn.addEventListener("click", () => {
 
@@ -219,7 +263,6 @@ export class shipMake{
             })
 
             this.fleetToBePushed = rFleet;
-            console.log(this.tileList);
         }) 
         
         manualBtn.addEventListener("click", () => {
@@ -301,17 +344,8 @@ export class shipMake{
             manualOk.addEventListener("click", () => {
                 this.fleetToBePushed = fleetPlacementArr; 
                 console.log(this.tileList, this.fleetToBePushed);
-                
-                console.log()
             })
-            
-            
         })
-
-        confirmBtn.addEventListener("click", () => {
-            console.log("confirm")            
-        })
-        
     }
 
     getPlayerBoard(playArea){
@@ -346,6 +380,7 @@ export class shipMake{
             let tileColor = document.getElementById([arr]);
             tileColor.style.backgroundColor = color5;
         })
+
     }
     
 }
