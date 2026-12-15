@@ -73,7 +73,7 @@ export class playerBoard{
     constructor(playArea){
         this.tileList = {};
         this.fleetArr = [];
-        this.fleetLength = 5;
+        this.fleetLife = 5;
         this.battleGround = playArea;
     }
 
@@ -113,25 +113,70 @@ export class playerBoard{
             document.getElementById([x[0], x[1]]).style.backgroundColor = color5;
         })
 
+        let crrArr = [];
+        let btlArr = [];
+        let dstArr = [];
+        let sbmArr = [];
+        let ptbArr = [];
+
         for(let i = 0; i < tileKeys.length; i++){
             let getTileId = document.getElementById([keysReverse[i]])
 
-           getTileId.addEventListener("mouseover", () => {
-            console.log(tileVal[i]);
+        //    getTileId.addEventListener("mouseover", () => {
+    
            
-           })
+        //    })
             getTileId.addEventListener("click", () => {
-                console.log(this.tileList[tileKeys[i]])
                 let showTileVal = this.tileList[tileKeys[i]];
+                let occupiedTile = Object.values(showTileVal)
+         
+                showTileVal.forEach((x) => {
+                    if(x === 'Crr'){
+                        crrArr.push(showTileVal[0]);
+                    } else if (x === "Btl"){
+                        btlArr.push(showTileVal[0]);
+                    } else if (x === "Dst"){
+                        dstArr.push(showTileVal[0]);
+                    } else if (x === "Sbm"){
+                        sbmArr.push(showTileVal[0]);
+                    } else if (x === "PtB"){
+                        ptbArr.push(showTileVal[0]);
+                    }
+                })
+
                 showTileVal.pop();
-                   console.log("remove", this.tileList[tileKeys[i]])
                 document.getElementById(tileKeys[i]).style.backgroundColor = ''
                 document.getElementById(tileKeys[i]).innerText = valReverse[i]
+
+                if(crrArr.length === 5){
+                    this.fleetLife = this.fleetLife - 1;
+                    crrArr = [];
+                }
+                if(btlArr.length === 4){
+                    this.fleetLife = this.fleetLife - 1;
+                    btlArr = [];
+                }
+                if(dstArr.length === 3){
+                    this.fleetLife = this.fleetLife - 1;
+                    dstArr = [];
+                }
+                if(sbmArr.length === 3){
+                    this.fleetLife = this.fleetLife - 1;
+                    sbmArr = [];
+                }
+                if(ptbArr.length === 2){
+                    this.fleetLife = this.fleetLife - 1;
+                    ptbArr = [];
+                }
+                console.log(this.fleetLife);
             })
 
         }
     }
 
+    decoyBoard(){
+
+    }
    
 
     //play functions
