@@ -53,6 +53,9 @@ const titleCard = document.createElement("div");
 
 gameBody.appendChild(titleCard);
 
+let pl1TileIds;
+let pl2TileIds;
+
 const play1Area = document.createElement("div");
   play1Area.id = "play1Area"
   play1Area.classList.add("boardArea");
@@ -72,8 +75,7 @@ const play1Options = document.createElement("div");
 vsPlayer.addEventListener("click", () => {
   let player1 = new shipMake();
   player1.fleetMethod(play1Options, play1Area, 0, 1, 10);
-
-
+  pl1TileIds = Object.keys(player1.tileList);
   const boardBtn = document.createElement("button");
     boardBtn.innerText = "check board";
 
@@ -84,17 +86,22 @@ vsPlayer.addEventListener("click", () => {
       play1Area.removeChild(play1Area.firstChild);
     }
     
-    // player1.getPlayerBoard(play1Area);
-    let bTiles = player1.tileList;
-    let bFleet = player1.fleetToBePushed;
+    
     let pl1Board = new playerBoard(play1Area);
-    pl1Board.tileList = bTiles;
-    pl1Board.fleetArr = bFleet;
-    pl1Board.displayBoard(); 
-  }) 
-})
+    pl1Board.tileList = player1.tileList;
+    pl1Board.fleetArr = player1.fleetToBePushed;
+    pl1Board.enemyFleet = pl2TileIds;
+    pl1Board.displayBoard();    
+  })
+  
+  const startPlay1 = document.createElement("button");
+    startPlay1.innerText = "start play";
+  
+    play1Options.appendChild(startPlay1);
+  startPlay1.addEventListener("click", () => {
 
-// different ids for each player tile
+  })
+})
 
 const play2Area = document.createElement("div");
   play2Area.id = "play2Area"
@@ -111,8 +118,7 @@ const play2Options = document.createElement("div");
 vsPlayer.addEventListener("click", () => {
   let player2 = new shipMake();
   player2.fleetMethod(play2Options, play2Area, 10, 11, 20);
-
-
+  pl2TileIds = Object.keys(player2.tileList);  
   const boardBtn = document.createElement("button");
     boardBtn.innerText = "check board";
 
@@ -123,14 +129,14 @@ vsPlayer.addEventListener("click", () => {
       play2Area.removeChild(play2Area.firstChild);
     }
   
-    let bTiles = player2.tileList;
-    let bFleet = player2.fleetToBePushed;
+    
     let pl2Board = new playerBoard(play2Area);
-    pl2Board.tileList = bTiles;
-    pl2Board.fleetArr = bFleet;
+    pl2Board.tileList = player2.tileList;
+    pl2Board.fleetArr = player2.fleetToBePushed;
+    pl2Board.enemyFleet = pl1TileIds;
     pl2Board.displayBoard();
+
   })  
 })
-
 
 

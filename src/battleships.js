@@ -75,6 +75,7 @@ export class playerBoard{
         this.fleetArr = [];
         this.fleetLife = 5;
         this.battleGround = playArea;
+        this.enemyFleet = []
     }
 
     displayBoard(){
@@ -118,7 +119,7 @@ export class playerBoard{
         let dstArr = [];
         let sbmArr = [];
         let ptbArr = [];
-
+        let enemyReverse = this.enemyFleet.reverse();
         for(let i = 0; i < tileKeys.length; i++){
             let getTileId = document.getElementById([keysReverse[i]])
 
@@ -129,24 +130,50 @@ export class playerBoard{
             getTileId.addEventListener("click", () => {
                 let showTileVal = this.tileList[tileKeys[i]];
                 let occupiedTile = Object.values(showTileVal)
-         
-                showTileVal.forEach((x) => {
-                    if(x === 'Crr'){
-                        crrArr.push(showTileVal[0]);
-                    } else if (x === "Btl"){
-                        btlArr.push(showTileVal[0]);
-                    } else if (x === "Dst"){
-                        dstArr.push(showTileVal[0]);
-                    } else if (x === "Sbm"){
-                        sbmArr.push(showTileVal[0]);
-                    } else if (x === "PtB"){
-                        ptbArr.push(showTileVal[0]);
+                let enemyTile = enemyReverse[i]
+                let enemyVal = document.getElementById(enemyTile);
+                let tileShip = enemyVal.innerText;
+                
+                // console.log("enemy", enemyVal.innerText);
+                
+                if(tileShip !== ''){
+                    
+                    if(tileShip === "Crr"){
+                        crrArr.push(tileShip);
+                    } else if(tileShip === "Btl"){
+                        btlArr.push(tileShip);
+                    } else if(tileShip === "Dst"){
+                        dstArr.push(tileShip);
+                    } else if(tileShip === "Sbm"){
+                        sbmArr.push(tileShip);
+                    } else if(tileShip === "PtB"){
+                        ptbArr.push(tileShip);
                     }
-                })
 
-                showTileVal.pop();
-                document.getElementById(tileKeys[i]).style.backgroundColor = ''
-                document.getElementById(tileKeys[i]).innerText = valReverse[i]
+                    enemyVal.style.backgroundColor = '';
+                    enemyVal.innerText = 'X';
+                    
+                } else {
+                    console.log("not found")
+                }
+                
+                // showTileVal.forEach((x) => {
+                //     if(x === 'Crr'){
+                //         crrArr.push(showTileVal[0]);
+                //     } else if (x === "Btl"){
+                //         btlArr.push(showTileVal[0]);
+                //     } else if (x === "Dst"){
+                //         dstArr.push(showTileVal[0]);
+                //     } else if (x === "Sbm"){
+                //         sbmArr.push(showTileVal[0]);
+                //     } else if (x === "PtB"){
+                //         ptbArr.push(showTileVal[0]);
+                //     }
+                // })
+
+                // showTileVal.pop();
+                // document.getElementById(tileKeys[i]).style.backgroundColor = ''
+                // document.getElementById(tileKeys[i]).innerText = valReverse[i]
 
                 if(crrArr.length === 5){
                     this.fleetLife = this.fleetLife - 1;
@@ -175,6 +202,14 @@ export class playerBoard{
     }
 
     decoyBoard(){
+        for(let i = 0; i < 100; i++){
+            const displayTiles = document.createElement("div");
+            // displayTiles.id = keysReverse[i];
+            displayTiles.classList.add("decoyBoard");
+            displayTiles.innerText = ''
+            this.battleGroundground.appendChild(displayTiles);
+        }
+
 
     }
    

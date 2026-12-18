@@ -81,6 +81,19 @@ body{
   background-color: blanchedalmond;
 }
 
+.decoyBoard{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 5px; 
+  height: 50px;
+  width: 50px;
+  list-style-type: none;
+  border: 1px solid black;
+  background-color: blanchedalmond;
+}
+
+
 
 .gameButton{
   padding: 50px;
